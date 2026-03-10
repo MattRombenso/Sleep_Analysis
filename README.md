@@ -169,37 +169,37 @@ The clustering results reveal distinct lifestyle groups based on activity levels
 ### Sleep Duration by Gender
 Females show slightly higher average sleep duration than males, with a somewhat higher median and broader distribution across observations.
 
-![Sleep Duration by Gender](Graphs\sleep-duration-gender.png)
+![Sleep Duration by Gender](Graphs/sleep-duration-gender.png)
 
 ### Quality of Sleep by Gender
 The distribution of sleep quality scores suggests that females generally report better sleep quality than males.
 
-![Quality of Sleep by Gender](Graphs\quality-of-sleep-gender.png)
+![Quality of Sleep by Gender](Graphs/quality-of-sleep-gender.png)
 
 ### Sleep Duration by Age Group
 Sleep duration tends to increase across age groups, with older individuals showing higher median sleep duration in the dataset.
 
-![Sleep Duration by Age Group](Graphs\sleep-duration-age-group.png)
+![Sleep Duration by Age Group](Graphs/sleep-duration-age-group.png)
 
 ### Sleep Disorder Prevalence by Occupation
 Sleep disorder prevalence varies considerably across occupations, with some roles showing higher levels of insomnia or sleep apnea than others.
 
-![Sleep Disorder Prevalence by Occupation](Graphs\sleep-disorder-occupation.png)
+![Sleep Disorder Prevalence by Occupation](Graphs/sleep-disorder-occupation.png)
 
 ### Correlation Matrix
 The correlation matrix highlights that stress level is strongly negatively associated with both sleep duration and sleep quality, while sleep duration and sleep quality are strongly positively related.
 
-![Correlation Matrix](Graphs\correlation-matrix.png)
+![Correlation Matrix](Graphs/correlation-matrix.png)
 
 ### Cluster Dendrogram
 Hierarchical clustering reveals two broad groups of individuals based on scaled health and lifestyle variables, suggesting distinct behavioral profiles in the dataset.
 
-![Cluster Dendrogram](Graphs\cluster-dendogram.png)
+![Cluster Dendrogram](Graphs/cluster-dendogram.png)
 
 ### Clustering Based on Heart Rate and Daily Steps
 The clustering plot shows how individuals can be segmented into groups with different combinations of heart rate and daily activity, revealing distinct lifestyle and fitness-related profiles.
 
-![Heart Rate and Daily Steps Clustering](Graphs\heart-rate-daily-steps-clustering.png)
+![Heart Rate and Daily Steps Clustering](Graphs/heart-rate-daily-steps-clustering.png)
 
 ## Key Insights
 
