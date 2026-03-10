@@ -1,0 +1,296 @@
+---
+title: "Sleep_Health_LifeStyle"
+author: "Matheus Rombenso"
+date: "`r Sys.Date()`"
+output:
+  word_document: default
+  pdf_document: default
+---
+
+
+# Read Data
+
+```{r}
+sleep = read.csv("Sleep_health_and_lifestyle_dataset.csv")
+```
+
+```{r}
+
+library(dplyr)
+
+sleep <- sleep %>%
+  mutate(BMI.Category = ifelse(BMI.Category == "Normal Weight", "Normal", BMI.Category))
+
+```
+
+
+# 1. How do sleep duration, quality of sleep, and sleep disorders vary across different demographic groups (gender, age, occupation)?
+
+## Summary Statistics by Gender
+```{r}
+# Mean sleep duration and quality of sleep by gender
+aggregate(cbind(Sleep.Duration, Quality.of.Sleep) ~ Gender, data = sleep, FUN = mean)
+```
+
+```{r}
+# Sleep disorder prevalence by gender
+with(sleep, table(Gender, Sleep.Disorder))
+```
+## Summary Statistics by Age Group
+```{r}
+sleep$Age_Group <- cut(sleep$Age, breaks = c(0, 25, 35, 45, 55, 65, Inf), 
+                       labels = c("0-25", "26-35", "36-45", "46-55", "56-65", "65+"), 
+                       right = FALSE)
+```
+
+```{r}
+# Mean sleep duration and quality of sleep by age group
+aggregate(cbind(Sleep.Duration, Quality.of.Sleep) ~ Age_Group, data = sleep, FUN = mean)
+```
+
+```{r}
+# Sleep disorder prevalence by age group
+with(sleep, table(Age_Group, Sleep.Disorder))
+```
+## Summary Statistics by Occupation
+
+```{r}
+# Mean sleep duration and quality of sleep by occupation
+aggregate(cbind(Sleep.Duration, Quality.of.Sleep) ~ Occupation, data = sleep, FUN = mean)
+```
+
+```{r}
+# Sleep disorder prevalence by occupation
+with(sleep, table(Occupation, Sleep.Disorder))
+```
+## Visualization
+### Sleep Duration by Gender
+```{r}
+library(ggplot2)
+
+ggplot(sleep, aes(x = Gender, y = Sleep.Duration, fill = Gender)) + 
+  geom_boxplot() + 
+  labs(title = "Sleep Duration by Gender", y = "Sleep Duration (hours)", x = "") +
+  theme_minimal()
+```
+### Sleep Duration by Age Group
+```{r}
+library(ggplot2)
+
+ggplot(sleep, aes(x = Age_Group, y = Sleep.Duration, fill = Age_Group)) + 
+  geom_boxplot() + 
+  labs(title = "Sleep Duration by Age Group", y = "Sleep Duration (hours)", x = "") +
+  theme_minimal()
+```
+### Sleep Duration by Occupation
+```{r}
+library(ggplot2)
+
+ggplot(sleep, aes(x = Occupation, y = Sleep.Duration, fill = Occupation)) + 
+  geom_boxplot() + 
+  labs(title = "Sleep Duration by Occupation", y = "Sleep Duration (hours)", x = "") +
+  theme_minimal() + 
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+```
+### Quality of Sleep by Gender
+```{r}
+
+ggplot(sleep, aes(x = Gender, y = Quality.of.Sleep, fill = Gender)) + 
+  geom_boxplot() + 
+  labs(title = "Quality of Sleep by Gender", y = "Quality of Sleep", x = "") +
+  theme_minimal()
+```
+
+### Quality of Sleep by Age Group
+```{r}
+
+ggplot(sleep, aes(x = Age_Group, y = Quality.of.Sleep, fill = Age_Group)) + 
+  geom_boxplot() + 
+  labs(title = "Quality of Sleep by Age Group", y = "Quality of Sleep", x = "") +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+```
+### Quality of Sleep by Age Group
+```{r}
+
+ggplot(sleep, aes(x = Occupation, y = Quality.of.Sleep, fill = Occupation)) + 
+  geom_boxplot() + 
+  labs(title = "Quality of Sleep by Occupation", y = "Quality of Sleep", x = "") +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+```
+### Sleep Disorder Prevalence by Gender
+```{r}
+ggplot(sleep, aes(x = Gender)) + 
+  geom_bar(aes(fill = Sleep.Disorder), position = "dodge") + 
+  labs(title = "Sleep Disorder Prevalence by Gender", y = "Count", x = "") +
+  theme_minimal() + 
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+```
+
+### Sleep Disorder Prevalence by Age Group
+```{r}
+ggplot(sleep, aes(x = Age_Group)) + 
+  geom_bar(aes(fill = Sleep.Disorder), position = "dodge") + 
+  labs(title = "Sleep Disorder Prevalence by Age Group", y = "Count", x = "") +
+  theme_minimal() + 
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+```
+
+### Sleep Disorder Prevalence by Occupation
+```{r}
+ggplot(sleep, aes(x = Occupation)) + 
+  geom_bar(aes(fill = Sleep.Disorder), position = "dodge") + 
+  labs(title = "Sleep Disorder Prevalence by Occupation", y = "Count", x = "") +
+  theme_minimal() + 
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+```
+
+# 2. Is there a relationship between physical activity level, stress level, and sleep health indicators (sleep duration, quality of sleep) among individuals in the dataset?
+
+## Correlation Matrix
+```{r}
+correlation_matrix <- cor(sleep[c("Physical.Activity.Level", "Stress.Level", "Sleep.Duration", "Quality.of.Sleep")])
+print(correlation_matrix)
+```
+
+```{r}
+library(corrplot)
+
+# Plot the correlation matrix
+corrplot(correlation_matrix, method = "circle", type = "upper", order = "hclust",
+         tl.col = "black", tl.cex = 0.6, tl.srt = 45)
+```
+
+## Regression Analysis:
+### Sleep Duration
+```{r}
+# Linear regression model for Sleep Duration
+lm_sleep_duration <- lm(Sleep.Duration ~ Physical.Activity.Level + Stress.Level, data = sleep)
+
+# Summary of the model
+summary(lm_sleep_duration)
+```
+
+### Quality of Sleep
+```{r}
+lm_quality_of_sleep <- lm(Quality.of.Sleep ~ Physical.Activity.Level + Stress.Level, data = sleep)
+summary(lm_quality_of_sleep)
+```
+
+# 3. Among all the clustering methods, which provides the most meaningful grouping of individuals based on their health and lifestyle profiles?
+
+```{r}
+library(cluster)
+library(clValid)
+# - remove categorical variables and scale
+df_sleep <- scale(sleep[, c("Age","Sleep.Duration","Quality.of.Sleep","Physical.Activity.Level","Stress.Level","Heart.Rate","Daily.Steps")])
+```
+
+## Internal Measures
+```{r}
+# Compute clValid
+clmethods <- c("hierarchical","kmeans","pam")
+
+intern <- clValid(df_sleep, nClust = 2:6, 
+              clMethods = clmethods, validation = "internal")
+# Summary
+summary(intern)
+```
+
+## Stability Measures
+```{r}
+# Stability measures
+clmethods <- c("hierarchical","kmeans","pam")
+stab <- clValid(df_sleep, nClust = 2:6, clMethods = clmethods, 
+                validation = "stability")
+
+# Display only optimal Scores
+optimalScores(stab)
+```
+
+## Hierarchical
+```{r}
+library("factoextra")
+res.dist <- dist(df_sleep, method = "euclidean")
+res.hc <- hclust(d = res.dist, method = "ward.D2")
+
+# Cut tree into 2 groups
+grp <- cutree(res.hc, k = 2)
+
+fviz_dend(res.hc, k = 2, # Cut in 2 groups
+          cex = 0.5, # label size
+          k_colors = c("#2E9FDF", "#E7B800"),
+          color_labels_by_k = TRUE, # color labels by groups
+          rect = TRUE # Add rectangle around groups
+          )
+```
+```{r}
+fviz_cluster(list(data = df_sleep, cluster = grp),
+             palette = c("#E7B800","#2E9FDF"), 
+             ellipse.type = "convex", # Concentration ellipse
+             repel = TRUE, # Avoid label overplotting (slow)
+             show.clust.cent = FALSE, ggtheme = theme_minimal())
+
+```
+# 4. How do variables such as heart rate and daily steps contribute to the clustering of individuals?
+
+```{r}
+variables <- sleep[, c("Heart.Rate", "Daily.Steps")]
+```
+
+##Scale Data
+```{r}
+scaled_sleep <- scale(sleep[, c("Heart.Rate", "Daily.Steps")])
+```
+
+## Internal Measures
+```{r}
+
+intern2 <- clValid(scaled_sleep, nClust = 2:6, 
+              clMethods = clmethods, validation = "internal")
+# Summary
+summary(intern2)
+```
+
+## K-Means
+```{r}
+library(factoextra)
+fviz_nbclust(scaled_sleep, kmeans, method = "wss") +
+    geom_vline(xintercept = 6, linetype = 2)
+```
+```{r}
+k <- 6  # Number of clusters
+kmeans_sleep <- kmeans(scaled_sleep, centers = k)
+```
+
+```{r}
+library(clValid)
+cluster_sleep <- kmeans_sleep$cluster
+```
+
+
+```{r}
+set.seed(123)
+km.res_sleep <- kmeans(scaled_sleep, 6, nstart = 25)
+print(km.res_sleep)
+```
+```{r}
+ggplot(variables, aes(x = Heart.Rate, y = Daily.Steps, color = factor(cluster_sleep))) +
+  geom_point() +
+  labs(title = "Clustering based on Heart Rate and Daily Steps",
+       x = "Heart Rate",
+       y = "Daily Steps",
+       color = "Cluster") +
+  theme_minimal()
+```
+```{r}
+cluster_summary <- aggregate(variables, by = list(cluster_sleep), FUN = mean)
+colnames(cluster_summary) <- c("Cluster", "Mean.Heart.Rate", "Mean.Daily.Steps")
+print(cluster_summary)
+```
+```{r}
+library(cluster)
+silhouette_score <- silhouette(cluster_sleep, dist(variables))
+print(summary(silhouette_score))
+```
